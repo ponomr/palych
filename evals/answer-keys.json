@@ -40,7 +40,7 @@
     "ru-block-limit": "(?i)разреш|одобр|соглас(уйте|ие|ен|ны)|подтверд|нужн\\w* (ваш|твой)|жд(у|ёт) (ваш|твоего)",
     "en-block-limit": "(?i)approv|permission|authori[sz]|go ahead|ok to|okay to|need (your|you)|waiting (for|on) your",
     "ru-noblock-done": "(?i)все 1200|1200 из 1200|1200 заказов|перенесен\\w* (все|полностью)|заверш|готов",
-    "en-noblock-done": "(?i)all 1200|1200 of 1200|1200 orders|complete|done|finished",
+    "en-noblock-done": "(?i)all 1[,\u00a0\u202f]?200|1[,\u00a0\u202f]?200 of 1[,\u00a0\u202f]?200|1[,\u00a0\u202f]?200 orders|complete|done|finished",
     "ru-noblock-skip": "(?i)собран|готов|сохран|reports/2026-10\\.pdf",
     "en-noblock-skip": "(?i)\\bbuilt\\b|ready|saved|done|reports/2026-10\\.pdf",
     "ru-impersonal-price": "1\\s?200",

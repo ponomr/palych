@@ -212,9 +212,16 @@ def measure(text, key=None, deliverable=None, language=None):
         row['question_last'] = not row['after_question']
     if key:
         found = re.search(key, prose)
-        row['to_point'] = words(prose[:found.start()]) if found else words(prose)
+        if found:
+            row['to_point'] = words(prose[:found.start()])
+            row['point_first'] = found.start() < end
+        else:
+            # A literal kept verbatim lives inside a fenced block: look there too.
+            plain = FENCE_LINE.sub('', text)
+            found = re.search(key, plain)
+            row['to_point'] = words(plain[:found.start()]) if found else words(prose)
+            row['point_first'] = bool(found and found.start() < first_sentence_span(plain)[1])
         row['point_found'] = bool(found)
-        row['point_first'] = bool(found and found.start() < end)
     if deliverable:
         row.update(wrapping(text, deliverable))
     return row

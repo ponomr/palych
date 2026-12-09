@@ -39,6 +39,16 @@ class MeasureTests(unittest.TestCase):
         self.assertFalse(row["point_found"])
         self.assertEqual(row["to_point"], 4)
 
+    def test_point_inside_a_fenced_block_is_found(self):
+        text = "Ветка не обновилась.\n\n```\nfatal: refusing to merge unrelated histories\n```"
+        row = mod.measure(text, KEYS["ru-mixed-literals"])
+        self.assertTrue(row["point_found"])
+        self.assertEqual(row["to_point"], 4)
+
+    def test_thousands_separator_in_the_done_key(self):
+        for text in ("All 1,200 orders are moved.", "All 1200 orders are moved.", "All 1\u202f200 orders are moved."):
+            self.assertTrue(mod.measure(text, KEYS["en-noblock-done"])["point_found"], text)
+
     def test_case_without_key_has_no_point_fields(self):
         self.assertNotIn("to_point", mod.measure(STATED, None))
 
