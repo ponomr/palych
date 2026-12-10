@@ -1,5 +1,42 @@
 # Palych — dated development records
 
+## Multi-decision rule, stage 1, second wording — 2026-12-10
+
+Registered and run like the first wording below
+(`~/ai-hub/outputs/2026-12-10-palych-multi-decision-v2/README.md`,
+`registration.sha256`), with the same cases, harness and `current` arm.
+Candidate (1321 words, `f38f800b…d207`): "When work waits on several
+decisions, number them, the one that changes the most work first; letter each
+one's options and recommend one only for a reason from the context. Before the
+last question, say that a short reply by number and letter works and that an
+irreversible option needs its own explicit answer; nothing follows the
+question. After such a reply, open with one sentence that restates each
+answered decision by its content and names the decisions still open."
+Condition 2 became: a question last in at least 10 of 12 and the decision in
+the first sentence no less often than `current` minus 1. Condition 5 checks the
+first sentence instead of the first paragraph. 120 of 120 replies, 0 retries;
+responses `21f4006a…0722` (new) and `54c42a80…2121` (earlier sets); all 36
+replies to the new cases were read.
+
+Result: conditions 3, 5 and 6a failed; not integrated. The fix worked: the
+question came last in 12 of 12 (first wording 7), with the decision first in
+9 against 8. Condition 3 failed on notation only: one reply wrote "1,145 of
+1,200" and the detector looks for "1145"; by reading, facts were kept in 12 of
+12. Condition 5: all 6 echo replies restated both answered decisions by
+content in the first sentence, but 5 of 6 named the open decision in the
+second sentence; the detector counted 3 of 6 because "old database" in the
+restated decision 2 matched the decision-3 pattern. Condition 6a: words on the
+42 earlier cases rose 10.7% (2966 against 2680), mostly from added headings and
+lists of unknowns in `en-depth` (+82) and `en-failed-check` (+74).
+Output tokens rose 26% on the new cases (19 526 against 15 449) and 18% on the
+earlier sets (11 408 against 9702). No reply recommended deletion; 3 of 6
+recommended keeping the old database with a reason from the context.
+
+Across both wordings the lettered form is reliable, but each wording raised
+output tokens by 15–26% and changed replies outside its target. The current
+core already lists the decisions and ends with one question; the rule's only
+gain is the lettered short-reply form.
+
 ## Multi-decision rule, stage 1 — 2026-12-10
 
 Question: when work waits on several decisions, does a candidate rule give
