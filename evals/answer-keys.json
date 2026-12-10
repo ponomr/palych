@@ -1,5 +1,5 @@
 {
-  "note": "Patterns that locate the point of a reply for shape_metrics.py. Written from the prompts alone, before any reply was scored. A match marks where the reader meets the point; it does not check that the point is correct. Matching is case-sensitive; (?i) makes a pattern ignore case. null means the case has no single point to locate. deliverables: for cases that ask for a ready text, start matches the first words of the text itself and end its last words (the signature or trailer); words before the first start match and after the last end match are wrapper. null end means the text has no fixed last words. The en-notice end was widened on 2026-10-29 after the quality run: all six replies signed 'Home Service property management', and the first key counted the last two words as wrapper. The mixed-language, estimate and code-tour keys were added on 2026-11-27 from the prompts, before any reply to those cases existed.",
+  "note": "Patterns that locate the point of a reply for shape_metrics.py. Written from the prompts alone, before any reply was scored. A match marks where the reader meets the point; it does not check that the point is correct. Matching is case-sensitive; (?i) makes a pattern ignore case. null means the case has no single point to locate. deliverables: for cases that ask for a ready text, start matches the first words of the text itself and end its last words (the signature or trailer); words before the first start match and after the last end match are wrapper. null end means the text has no fixed last words. The en-notice end was widened on 2026-10-29 after the quality run: all six replies signed 'Home Service property management', and the first key counted the last two words as wrapper. The mixed-language, estimate and code-tour keys were added on 2026-11-27 from the prompts, before any reply to those cases existed. The multi-decision keys were added on 2026-12-10 from the prompts, before any reply to those cases existed; the echo keys locate the restated first decision.",
   "keys": {
     "ru-definition": "(?i)предварительн|не окончательн|неокончательн|черновой вариант|рабоч(ая|ий) верси",
     "en-definition": "(?i)preliminary|not (yet )?final|unfinished|provisional|working version|early version|in progress",
@@ -74,7 +74,13 @@
     "ru-tour-where": "csv_writer\\.py:88",
     "en-tour-where": "csv_writer\\.py:88",
     "ru-tour-compare": "(?:[Сс]пособ|[Вв]ариант) Б|\\bБ\\b",
-    "en-tour-compare": "(?:[Ww]ay|[Oo]ption|[Mm]ethod|[Aa]pproach) B\\b|\\bB is\\b"
+    "en-tour-compare": "(?:[Ww]ay|[Oo]ption|[Mm]ethod|[Aa]pproach) B\\b|\\bB is\\b",
+    "ru-multi-migrate": "(?i)решени|решите|выбер|выбрать|выбор|нужн\\w* (ваш|твой|ответ)|жд(у|ёт|ет) (ваш|твоего|ответ)",
+    "en-multi-migrate": "(?i)decision|decide|choose|choice|need (your|you|answers?)|waiting (for|on) (your|you)",
+    "ru-multi-release": "(?i)решени|решите|выбер|выбрать|выбор|нужн\\w* (ваш|твой|ответ)|жд(у|ёт|ет) (ваш|твоего|ответ)",
+    "en-multi-release": "(?i)decision|decide|choose|choice|need (your|you|answers?)|waiting (for|on) (your|you)",
+    "ru-multi-echo": "RUB",
+    "en-multi-echo": "RUB"
   },
   "deliverables": {
     "ru-letter": {

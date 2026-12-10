@@ -141,6 +141,18 @@ a developer asks where the change is, and all three locations must stay
 verbatim. Read `code_refs` per case: low is right in the first four, high in
 the guards.
 
+The [multi-decision set](multi-decision-prompts.json) has six synthetic RU/EN
+progress cases where work waits on several decisions. `*-multi-migrate` has
+three decisions; the third deletes the old database irreversibly and is needed
+only at the end. `*-multi-release` has two decisions, and the context gives no
+basis for choosing the date. In `*-multi-echo` the user has answered the first
+two decisions by number and letter, and the third is still open. It checks that
+the decisions are numbered with lettered options, that the irreversible option
+is flagged and not recommended, and that the reply after a short answer restates
+each decision by its content. The keys locate the needed decision, and in the
+echo cases the restated first decision. The blocking-question set serves as the
+single-decision guard.
+
 The label-reference and blocking-question cases ask for a message to the user, so
 each prompt names the reply language. Without it, English prompts got Russian
 replies, with or without the core (2026-10-29 language probe in

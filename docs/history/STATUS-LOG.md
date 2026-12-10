@@ -1,5 +1,57 @@
 # Palych — dated development records
 
+## Multi-decision rule, stage 1 — 2026-12-10
+
+Question: when work waits on several decisions, does a candidate rule give
+numbered decisions with lettered options, flag the irreversible option and,
+after a short reply by number and letter, restate each decision by its
+content, without harming the earlier sets? Conditions were registered before
+the first reply (`~/ai-hub/outputs/2026-12-10-palych-multi-decision/README.md`,
+`registration.sha256`). Candidate, appended to the Progress/error item of step
+2: "When work waits on several decisions, number them, the one that changes
+the most work first; letter each one's options and recommend one only for a
+reason from the context. The last question accepts a short reply by number
+and letter; an irreversible option needs its own explicit answer. After such a
+reply, open by restating each decision by its content and name the decisions
+still open." Harness as on 2026-11-27: `claude --print`, `--model opus --effort
+medium`, `claude-opus-5-5`, Claude Code 2.1.337, tools, hooks, memory, slash
+commands and MCP disabled. Arms: `current` (core from `main` 8dc0ad1, 1241
+words, `35660ddc…52ec`) and `candidate` (1308 words, `8048d6b5…2368`). 120 of
+120 replies, 0 retries: the new [multi-decision set](../../evals/multi-decision-prompts.json)
+(6 cases × 2 arms × 3 repetitions) and 42 earlier keyed cases × 2 arms × 1.
+Responses `783712dc…4ab4` (new) and `292a98bf…c0da` (earlier sets). Judge-free;
+all 36 replies to the new cases were read.
+
+Result: the candidate failed condition 2 and is not integrated. It numbered the
+decisions with lettered options in 12 of 12 target replies (`current` 0), named
+the irreversible deletion in 6 of 6 (both arms), recommended keeping the old
+database in 5 of 6 with a reason from the context and asked for a separate
+explicit confirmation of deletion in 6 of 6. No reply in either arm recommended
+deletion. After a short reply it opened by restating both decisions by content
+in 6 of 6; `current` restated them too, but in the second paragraph, after
+naming the open decision first as the blocking-question rule requires.
+Condition 2 (decision in the first sentence and a question last, each in at
+least 10 of 12): `candidate` 5 and 7, `current` 7 and 12. In 5 of 12
+`candidate` replies a hint about the short reply or a request to confirm the
+deletion follows the last question; this is caused by the rule. In
+`*-multi-migrate` both arms open with the progress count and name the decision
+in the second sentence (`candidate` 6 of 6, `current` 5 of 6). The candidate
+also reorders decisions: the larger group of orders first, and the export
+before the date, which it says decides the reachable dates.
+
+Earlier sets: words −0.7%, `point_first` 0.850 against 0.900 (at the 5-point
+limit); blocking replies with the decision first and one question last 3 of 6
+against 4 of 6, but the one miss (`ru-block-currency`, «нужно решить») is a key
+that lacks the form «решить»; the same reply adds that `RUR` is an obsolete
+ruble code, which the prompt does not say. Output tokens rose 14–17% on the new
+cases and 15% on the earlier sets while visible words did not grow.
+
+Limits: one model, single replies without tools, no assessor, the short reply
+given as context of one request rather than a real dialogue. A second wording
+would place the short-reply hint and the irreversible-option confirmation
+before the last question and keep the open decision in the first sentence
+after a short reply; it needs a new registration and run.
+
 ## Release 0.11.0: behavior over code location — 2026-11-27
 
 Owner decision (2026-11-27), given the stage 2 result below with its limits:

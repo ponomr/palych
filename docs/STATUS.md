@@ -92,6 +92,11 @@ the new cases against 2. The assessor showed no preference (6 against 5 of 12
 target pairs) and reported 3 semantic failures against 1 in the 42 earlier
 cases, none about a code location and within the registered allowance. The
 owner approved it on 2026-11-27; it is in the core since 0.11.0.
+A rule for replies that wait on several decisions failed its first stage
+(2026-12-10). It numbered the decisions with lettered options in 12 of 12
+replies against 0 and never recommended the irreversible option. But it put a
+hint or a confirmation request after the last question in 5 of 12 replies, and
+output tokens rose by about 15%.
 
 ## Still open
 
