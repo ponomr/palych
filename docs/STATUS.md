@@ -96,7 +96,9 @@ A rule for replies that wait on several decisions failed its first stage
 (2026-12-10). It numbered the decisions with lettered options in 12 of 12
 replies against 0 and never recommended the irreversible option. But it put a
 hint or a confirmation request after the last question in 5 of 12 replies, and
-output tokens rose by about 15%.
+output tokens rose by about 15%. A second wording on the same day put the
+question last in 12 of 12, but added 10.7% words on the earlier sets and 26%
+output tokens on the new cases, and failed three conditions.
 
 ## Still open
 
