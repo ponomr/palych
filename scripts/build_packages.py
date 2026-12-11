@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Generate the committed host packages and catalogs from the standalone skill."""
+
 import argparse
 import importlib.util
 import json
-from pathlib import Path
 import shutil
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = 'packages'
@@ -36,8 +37,11 @@ def plugin_files(source, host, prefix, builder):
     """Collect a plugin built by build_plugin.py as {relative path: bytes}."""
     with tempfile.TemporaryDirectory() as temp:
         target = builder.build(source, Path(temp) / 'plugin', host)
-        return {f'{prefix}/{path.relative_to(target).as_posix()}': path.read_bytes()
-                for path in sorted(target.rglob('*')) if path.is_file()}
+        return {
+            f'{prefix}/{path.relative_to(target).as_posix()}': path.read_bytes()
+            for path in sorted(target.rglob('*'))
+            if path.is_file()
+        }
 
 
 def render(source=ROOT):
@@ -52,13 +56,22 @@ def render(source=ROOT):
 
     # Cursor has no session hooks; an always-applied rule keeps the core active.
     cursor = f'{PACKAGES}/cursor'
-    files[f'{cursor}/.cursor-plugin/plugin.json'] = data({
-        'name': 'palych', 'displayName': 'Palych', 'version': version,
-        'description': description, 'author': OWNER, 'homepage': REPOSITORY,
-        'repository': REPOSITORY, 'license': 'MIT', 'keywords': KEYWORDS})
+    files[f'{cursor}/.cursor-plugin/plugin.json'] = data(
+        {
+            'name': 'palych',
+            'displayName': 'Palych',
+            'version': version,
+            'description': description,
+            'author': OWNER,
+            'homepage': REPOSITORY,
+            'repository': REPOSITORY,
+            'license': 'MIT',
+            'keywords': KEYWORDS,
+        }
+    )
     files[f'{cursor}/rules/palych.mdc'] = text(
-        '---\ndescription: Palych compact, clear replies\n'
-        'alwaysApply: true\n---\n\n' + rules)
+        '---\ndescription: Palych compact, clear replies\nalwaysApply: true\n---\n\n' + rules
+    )
     files[f'{cursor}/LICENSE'] = license_text
 
     # The canonical skill folder is what Hermes and `npx skills add` install by
@@ -67,26 +80,60 @@ def render(source=ROOT):
 
     entry = {'name': 'palych', 'description': description, 'version': version}
     mod = json.loads((source / MOD / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-    files['.claude-plugin/marketplace.json'] = data({
-        'name': 'palych', 'owner': OWNER,
-        'metadata': {'description': description, 'version': version},
-        'plugins': [{**entry, 'source': f'./{PACKAGES}/claude-code', 'author': OWNER,
-                     'homepage': REPOSITORY, 'repository': REPOSITORY, 'license': 'MIT',
-                     'keywords': KEYWORDS, 'category': 'productivity'},
-                    {'name': mod['name'], 'description': mod['description'],
-                     'version': mod['version'], 'source': f'./{MOD}', 'author': OWNER,
-                     'homepage': REPOSITORY, 'repository': REPOSITORY, 'license': 'MIT',
-                     'category': 'productivity'}]})
-    files['.agents/plugins/marketplace.json'] = data({
-        'name': 'palych', 'interface': {'displayName': 'Palych'},
-        'plugins': [{'name': 'palych',
-                     'source': {'source': 'local', 'path': f'./{PACKAGES}/codex'},
-                     'policy': {'installation': 'AVAILABLE', 'authentication': 'ON_INSTALL'},
-                     'category': 'Productivity'}]})
-    files['.cursor-plugin/marketplace.json'] = data({
-        'name': 'palych', 'owner': OWNER,
-        'metadata': {'description': description, 'version': version},
-        'plugins': [{'name': 'palych', 'source': f'./{PACKAGES}/cursor', 'description': description}]})
+    files['.claude-plugin/marketplace.json'] = data(
+        {
+            'name': 'palych',
+            'owner': OWNER,
+            'metadata': {'description': description, 'version': version},
+            'plugins': [
+                {
+                    **entry,
+                    'source': f'./{PACKAGES}/claude-code',
+                    'author': OWNER,
+                    'homepage': REPOSITORY,
+                    'repository': REPOSITORY,
+                    'license': 'MIT',
+                    'keywords': KEYWORDS,
+                    'category': 'productivity',
+                },
+                {
+                    'name': mod['name'],
+                    'description': mod['description'],
+                    'version': mod['version'],
+                    'source': f'./{MOD}',
+                    'author': OWNER,
+                    'homepage': REPOSITORY,
+                    'repository': REPOSITORY,
+                    'license': 'MIT',
+                    'category': 'productivity',
+                },
+            ],
+        }
+    )
+    files['.agents/plugins/marketplace.json'] = data(
+        {
+            'name': 'palych',
+            'interface': {'displayName': 'Palych'},
+            'plugins': [
+                {
+                    'name': 'palych',
+                    'source': {'source': 'local', 'path': f'./{PACKAGES}/codex'},
+                    'policy': {'installation': 'AVAILABLE', 'authentication': 'ON_INSTALL'},
+                    'category': 'Productivity',
+                }
+            ],
+        }
+    )
+    files['.cursor-plugin/marketplace.json'] = data(
+        {
+            'name': 'palych',
+            'owner': OWNER,
+            'metadata': {'description': description, 'version': version},
+            'plugins': [
+                {'name': 'palych', 'source': f'./{PACKAGES}/cursor', 'description': description}
+            ],
+        }
+    )
     return dict(sorted(files.items()))
 
 

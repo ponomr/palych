@@ -17,11 +17,12 @@ to base input: cache read 0.1 (0.05 on Opus 5.5, 0.025 on Fable 5.1 and Mythos
 5.1), 5-minute write 1.25, 1-hour write 2, uncached 1. Codex reports no write
 premium; its cached-read multiplier is a parameter.
 """
+
 import argparse
 import json
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 READ = 0.1
 READ_BY_MODEL = {'claude-opus-5-5': 0.05, 'claude-fable-5-1': 0.025, 'claude-mythos-5-1': 0.025}
@@ -42,19 +43,40 @@ def claude_requests(path):
             message = record.get('message') or {}
             usage = message.get('usage')
             key = record.get('requestId') or message.get('id')
-            if record.get('type') != 'assistant' or record.get('isSidechain') or not usage or key in seen:
+            if (
+                record.get('type') != 'assistant'
+                or record.get('isSidechain')
+                or not usage
+                or key in seen
+            ):
                 continue
             if message.get('model') == '<synthetic>':
                 continue
             seen.add(key)
             detail = usage.get('cache_creation') or {}
-            ttl = ('1h' if detail.get('ephemeral_1h_input_tokens') else
-                   '5m' if detail.get('ephemeral_5m_input_tokens') or usage.get('cache_creation_input_tokens') else 'none')
+            ttl = (
+                '1h'
+                if detail.get('ephemeral_1h_input_tokens')
+                else '5m'
+                if detail.get('ephemeral_5m_input_tokens')
+                or usage.get('cache_creation_input_tokens')
+                else 'none'
+            )
             cached = usage.get('cache_read_input_tokens') or 0
-            total = cached + (usage.get('cache_creation_input_tokens') or 0) + (usage.get('input_tokens') or 0)
-            requests.append({'cached': cached, 'total': total, 'ttl': ttl,
-                             'read': READ_BY_MODEL.get(message.get('model'), READ),
-                             'output': usage.get('output_tokens') or 0})
+            total = (
+                cached
+                + (usage.get('cache_creation_input_tokens') or 0)
+                + (usage.get('input_tokens') or 0)
+            )
+            requests.append(
+                {
+                    'cached': cached,
+                    'total': total,
+                    'ttl': ttl,
+                    'read': READ_BY_MODEL.get(message.get('model'), READ),
+                    'output': usage.get('output_tokens') or 0,
+                }
+            )
     return requests
 
 
@@ -75,9 +97,14 @@ def codex_requests(path):
             if payload.get('type') != 'token_count' or not usage or total == last_total:
                 continue
             last_total = total
-            requests.append({'cached': usage.get('cached_input_tokens') or 0,
-                             'total': usage.get('input_tokens') or 0, 'ttl': 'none',
-                             'output': usage.get('output_tokens') or 0})
+            requests.append(
+                {
+                    'cached': usage.get('cached_input_tokens') or 0,
+                    'total': usage.get('input_tokens') or 0,
+                    'ttl': 'none',
+                    'output': usage.get('output_tokens') or 0,
+                }
+            )
     return requests
 
 
@@ -132,23 +159,38 @@ def summarize(sessions, read=None):
 
 def recent(root, pattern, days, exclude=()):
     cutoff = time.time() - days * 86400
-    return sorted(path for path in Path(root).expanduser().glob(pattern)
-                  if path.stat().st_mtime >= cutoff and not any(part in path.parts for part in exclude))
+    return sorted(
+        path
+        for path in Path(root).expanduser().glob(pattern)
+        if path.stat().st_mtime >= cutoff and not any(part in path.parts for part in exclude)
+    )
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--days', type=float, default=14, help='only logs modified in this many days')
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        '--days', type=float, default=14, help='only logs modified in this many days'
+    )
     parser.add_argument('--claude', default='~/.claude/projects')
     parser.add_argument('--codex', default='~/.codex/sessions')
-    parser.add_argument('--codex-read', type=float, default=READ,
-                        help='Codex cached-input price relative to base input (assumption)')
+    parser.add_argument(
+        '--codex-read',
+        type=float,
+        default=READ,
+        help='Codex cached-input price relative to base input (assumption)',
+    )
     args = parser.parse_args()
-    claude = [claude_requests(p) for p in recent(args.claude, '*/*.jsonl', args.days, ('subagents',))]
+    claude = [
+        claude_requests(p) for p in recent(args.claude, '*/*.jsonl', args.days, ('subagents',))
+    ]
     codex = [codex_requests(p) for p in recent(args.codex, '**/rollout-*.jsonl', args.days)]
-    result = {'days': args.days,
-              'claude_code': summarize(claude),
-              'codex': {**summarize(codex, args.codex_read), 'cached_read_multiplier': args.codex_read}}
+    result = {
+        'days': args.days,
+        'claude_code': summarize(claude),
+        'codex': {**summarize(codex, args.codex_read), 'cached_read_multiplier': args.codex_read},
+    }
     json.dump(result, sys.stdout, indent=2)
     print()
     return 0

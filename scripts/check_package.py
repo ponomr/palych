@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Offline checks for the standalone skill, documentation and public evidence."""
+
 import importlib.util
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,8 +14,9 @@ LINK = re.compile(r'!?\[[^\]]*\]\(([^)]+)\)')
 
 
 def check():
-    raw = subprocess.check_output(['git', 'ls-files', '--cached', '--others',
-                                   '--exclude-standard', '-z'], cwd=ROOT)
+    raw = subprocess.check_output(
+        ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT
+    )
     files = sorted({Path(item.decode()) for item in raw.split(b'\0') if item})
     errors = []
     for relative in files:
@@ -54,7 +56,7 @@ def check():
     if not lines or lines[0] != '---' or '---' not in lines[1:]:
         errors.append(f'{skill}: missing frontmatter')
     else:
-        front = '\n'.join(lines[1:lines.index('---', 1)])
+        front = '\n'.join(lines[1 : lines.index('---', 1)])
         if not re.search(r'^name: palych$', front, re.MULTILINE):
             errors.append(f'{skill}: expected name palych')
         if not re.search(r'^description: \S', front, re.MULTILINE):
@@ -65,17 +67,24 @@ def check():
     # root has none; host copies stay deep under packages/ and skills/palych is the
     # only visible skill.
     for relative in files:
-        if relative.name.lower() == 'skill.md' and relative != skill and (
-                relative.parts[0] != 'packages' or len(relative.parts) < 4):
+        if (
+            relative.name.lower() == 'skill.md'
+            and relative != skill
+            and (relative.parts[0] != 'packages' or len(relative.parts) < 4)
+        ):
             errors.append(f'{relative}: second discoverable skill outside packages/')
-    spec = importlib.util.spec_from_file_location('build_packages', ROOT / 'scripts' / 'build_packages.py')
+    spec = importlib.util.spec_from_file_location(
+        'build_packages', ROOT / 'scripts' / 'build_packages.py'
+    )
     packages = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(packages)
     errors.extend(packages.drift(ROOT))
     if errors:
         print('\n'.join(errors), file=sys.stderr)
         return 1
-    print(f'Validated {len(files)} standalone files: frontmatter, JSON, links, public paths and generated packages.')
+    print(
+        f'Validated {len(files)} standalone files: frontmatter, JSON, links, public paths and generated packages.'
+    )
     return 0
 
 
