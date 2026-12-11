@@ -28,7 +28,7 @@ import random
 import re
 import statistics
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 CODE = re.compile(r'```.*?```|`[^`\n]*`', re.S)
@@ -184,7 +184,7 @@ def compare(before, after):
 
 
 def parse_time(value):
-    return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(UTC)
+    return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(timezone.utc)
 
 
 def main():
