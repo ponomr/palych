@@ -1,0 +1,51 @@
+# Tool configuration only; the repository is not a Python package.
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["evals/code-tasks", "packages"]  # fixtures for model evals; generated copies
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+  "E501",    # long lines are prose/format strings; the formatter wraps code
+  "RUF001",  # Russian text is intentional in strings, docstrings and comments
+  "RUF002",
+  "RUF003",
+]
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+warn_redundant_casts = true
+exclude = ["^evals/code-tasks/", "^packages/"]
+
+[tool.ruff.format]
+# shipped verbatim into packages/*/hooks; reformatting would change the released hook
+exclude = ["adapters/session_hook.py"]
+quote-style = "single"  # the repository's existing style
+
+[tool.ruff.lint.per-file-ignores]
+# Baseline: fixing these would change runtime or test logic; kept for a separate pass.
+"evals/blind_eval.py" = ["B905"]        # zip() without strict=
+"evals/cache_usage.py" = ["B905"]       # zip() without strict=
+"evals/session_replies.py" = ["E731", "B023"]  # lambda alias and loop-variable closure
+"adapters/test_*.py" = ["SIM117"]       # nested with blocks in tests
+"adapters/session_hook.py" = ["I001"]    # shipped verbatim into packages/*/hooks (hash-checked)
+
+# mypy baseline: untyped code; these modules are listed until annotated. Clean modules
+# (rules, remove_global_block, build_plugin, code_tasks) are checked fully.
+[[tool.mypy.overrides]]
+module = [
+  "blind_eval", "build_packages", "cache_usage", "check_package", "session_hook",
+  "session_replies", "shape_metrics", "test_blind_eval", "test_cache_usage",
+  "test_code_tasks", "test_packages", "test_remove_global_block", "test_session_hook",
+  "test_session_replies", "test_shape_metrics",
+]
+ignore_errors = true
+
+[tool.vulture]
+min_confidence = 80
+paths = ["adapters", "evals", "scripts", "vulture_whitelist.py"]
+exclude = ["evals/code-tasks/", "adapters/test_*", "evals/test_*"]

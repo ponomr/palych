@@ -1,11 +1,12 @@
 """Migration and rule tests use isolated configuration directories, never personal settings."""
+
 import importlib.util
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,8 +25,7 @@ rules = load('rules')
 
 def legacy_block(body='Old Palych rules.\n'):
     """The block format releases before 0.10.0 wrote into global instructions."""
-    return (remover.START + f'<!-- palych:sha256 {remover.digest(body)} -->\n'
-            + body + remover.END)
+    return remover.START + f'<!-- palych:sha256 {remover.digest(body)} -->\n' + body + remover.END
 
 
 class RemoveGlobalBlockTests(unittest.TestCase):
@@ -44,7 +44,9 @@ class RemoveGlobalBlockTests(unittest.TestCase):
                 installed = legacy_block().encode('utf-8') + owner
                 path.write_bytes(installed)
                 path.chmod(0o640)
-                self.assertEqual(remover.run(self.config, host, 'check'), {'global_block': [str(path)]})
+                self.assertEqual(
+                    remover.run(self.config, host, 'check'), {'global_block': [str(path)]}
+                )
                 self.assertEqual(path.read_bytes(), installed)
                 removed = remover.run(self.config, host, 'remove')['removed']
                 self.assertEqual(len(removed), 1)
@@ -77,8 +79,7 @@ class RemoveGlobalBlockTests(unittest.TestCase):
     def test_edited_malformed_and_linked_blocks_are_refused_without_writing(self):
         path = self.config / 'AGENTS.md'
         edited = legacy_block().replace(remover.END, 'Owner edit.\n' + remover.END, 1)
-        for text in (edited, remover.START + 'no stamp or end\n',
-                     legacy_block() + legacy_block()):
+        for text in (edited, remover.START + 'no stamp or end\n', legacy_block() + legacy_block()):
             with self.subTest(text=text[:40]):
                 path.write_text(text)
                 for action in ('check', 'remove'):
@@ -104,29 +105,36 @@ class RemoveGlobalBlockTests(unittest.TestCase):
         self.assertFalse(list(self.config.glob('.palych-*md')))
 
     def test_cli_respects_custom_config_and_check_does_not_write(self):
-        for host, env, name in [('codex', 'CODEX_HOME', 'AGENTS.md'),
-                                ('claude-code', 'CLAUDE_CONFIG_DIR', 'CLAUDE.md')]:
+        for host, env, name in [
+            ('codex', 'CODEX_HOME', 'AGENTS.md'),
+            ('claude-code', 'CLAUDE_CONFIG_DIR', 'CLAUDE.md'),
+        ]:
             with self.subTest(host=host):
                 config = self.base / host
                 environment = dict(os.environ, **{env: str(config)})
                 command = [sys.executable, str(ROOT / 'scripts/remove_global_block.py')]
                 for action in ('check', 'remove'):
-                    result = subprocess.run(command + [action, '--host', host], env=environment,
-                                            capture_output=True)
+                    result = subprocess.run(
+                        [*command, action, '--host', host], env=environment, capture_output=True
+                    )
                     self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertFalse(config.exists())
                 config.mkdir()
                 (config / name).write_text(legacy_block() + 'Owner.')
-                result = subprocess.run(command + ['check', '--host', host], env=environment,
-                                        capture_output=True)
+                result = subprocess.run(
+                    [*command, 'check', '--host', host], env=environment, capture_output=True
+                )
                 self.assertEqual(result.returncode, 1)
                 self.assertFalse((config / '.palych-backups').exists())
-                result = subprocess.run(command + ['remove', '--host', host], env=environment,
-                                        capture_output=True)
+                result = subprocess.run(
+                    [*command, 'remove', '--host', host], env=environment, capture_output=True
+                )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual((config / name).read_text(), 'Owner.')
-                result = subprocess.run(command + ['check', '--host', host, '--config-dir', str(config)],
-                                        capture_output=True)
+                result = subprocess.run(
+                    [*command, 'check', '--host', host, '--config-dir', str(config)],
+                    capture_output=True,
+                )
                 self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_no_script_writes_host_instruction_files(self):
@@ -154,7 +162,9 @@ class RuleTests(unittest.TestCase):
         self.assertNotIn('references/examples.ru.md', text)
         self.assertNotIn('references/examples.en.md', text)
         self.assertIn('## Repair and self-check', text)
-        self.assertTrue(runtime.split('## Activation and scope', 1)[0].strip().startswith('# Palych'))
+        self.assertTrue(
+            runtime.split('## Activation and scope', 1)[0].strip().startswith('# Palych')
+        )
 
     def test_optional_examples_do_not_remove_the_final_runtime_check(self):
         required = '# Palych\n\nKeep exact values.\n\nCheck claims before sending.\n'
@@ -165,7 +175,9 @@ class RuleTests(unittest.TestCase):
             with self.subTest(optional=optional):
                 source = self.base / 'source'
                 (source / rules.SKILL).mkdir(parents=True, exist_ok=True)
-                (source / rules.SKILL / 'SKILL.md').write_text('---\nname: palych\n---\n\n' + required + optional)
+                (source / rules.SKILL / 'SKILL.md').write_text(
+                    '---\nname: palych\n---\n\n' + required + optional
+                )
                 text = rules.payload(source)
                 self.assertIn(required, text)
                 self.assertNotIn('references/examples.ru.md', text)
@@ -173,18 +185,29 @@ class RuleTests(unittest.TestCase):
     def test_rule_drops_plugin_only_text_only(self):
         text = rules.payload(ROOT)
         core = (ROOT / rules.SKILL / 'SKILL.md').read_text()
-        for plugin_only in ('saved: true', 'host adapter', 'Hosts control', 'No tools or other skills required',
-                            'not trusted adapter metadata'):
+        for plugin_only in (
+            'saved: true',
+            'host adapter',
+            'Hosts control',
+            'No tools or other skills required',
+            'not trusted adapter metadata',
+        ):
             self.assertIn(plugin_only, core)
             self.assertNotIn(plugin_only, text)
-        for kept in ('turns Palych off for\nthis conversation only', 'search for no helper; honor the',
-                     'Artifacts, including reusable text in chat', '## Repair and self-check'):
+        for kept in (
+            'turns Palych off for\nthis conversation only',
+            'search for no helper; honor the',
+            'Artifacts, including reusable text in chat',
+            '## Repair and self-check',
+        ):
             self.assertIn(kept, text)
 
     def test_changed_activation_text_fails_the_build(self):
         source = self.base / 'source'
         (source / rules.SKILL).mkdir(parents=True)
-        changed = (ROOT / rules.SKILL / 'SKILL.md').read_text().replace('`saved: true`', '`saved: yes`')
+        changed = (
+            (ROOT / rules.SKILL / 'SKILL.md').read_text().replace('`saved: true`', '`saved: yes`')
+        )
         (source / rules.SKILL / 'SKILL.md').write_text(changed)
         with self.assertRaises(ValueError):
             rules.payload(source)

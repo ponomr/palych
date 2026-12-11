@@ -1,12 +1,12 @@
 """State restoration tests use real subprocesses and synthetic host events."""
+
 import importlib.util
 import json
-import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('builder', HERE.parent / 'scripts/build_plugin.py')
@@ -24,9 +24,16 @@ class HookTests(unittest.TestCase):
         # not reach these tests.
         self.config = self.base / 'config'
         self.config.mkdir()
-        self.command = [sys.executable, str(self.plugin / 'hooks/session_hook.py'),
-                        '--host', 'codex', '--state-dir', str(self.state),
-                        '--config-dir', str(self.config)]
+        self.command = [
+            sys.executable,
+            str(self.plugin / 'hooks/session_hook.py'),
+            '--host',
+            'codex',
+            '--state-dir',
+            str(self.state),
+            '--config-dir',
+            str(self.config),
+        ]
 
     def tearDown(self):
         self.temp.cleanup()
@@ -95,16 +102,22 @@ class HookTests(unittest.TestCase):
     def test_helper_does_not_claim_emission(self):
         self.control('Enable palych.')
         for mode in ('off', 'on'):
-            r = subprocess.run(self.command + ['set', '--session', 'synthetic-session',
-                               '--mode', mode], capture_output=True, text=True)
+            r = subprocess.run(
+                [*self.command, 'set', '--session', 'synthetic-session', '--mode', mode],
+                capture_output=True,
+                text=True,
+            )
             self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(self.control('Enable palych.').endswith(self.core()))
 
     def test_legacy_state_loads_then_deduplicates(self):
         import hashlib
+
         self.state.mkdir()
         key = hashlib.sha256(b'synthetic-session').hexdigest()
-        (self.state / 'state.json').write_text(json.dumps({'always_on': False, 'sessions': {key: True}}))
+        (self.state / 'state.json').write_text(
+            json.dumps({'always_on': False, 'sessions': {key: True}})
+        )
         self.assertTrue(self.control('Enable palych.').endswith(self.core()))
         self.assertNotIn(self.core(), self.control('Enable palych.'))
 
@@ -112,9 +125,18 @@ class HookTests(unittest.TestCase):
         path = self.plugin / 'skills/palych/SKILL.md'
         body = path.read_text()
         path.unlink()
-        r = subprocess.run(self.command, input=json.dumps({'hook_event_name': 'UserPromptSubmit',
-                           'session_id': 'synthetic-session', 'prompt': 'Enable palych.'}),
-                           capture_output=True, text=True)
+        r = subprocess.run(
+            self.command,
+            input=json.dumps(
+                {
+                    'hook_event_name': 'UserPromptSubmit',
+                    'session_id': 'synthetic-session',
+                    'prompt': 'Enable palych.',
+                }
+            ),
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 1)
         self.assertFalse((self.state / 'state.json').exists())
         path.write_text(body)
@@ -123,11 +145,22 @@ class HookTests(unittest.TestCase):
     def test_invalid_emission_marker_is_preserved(self):
         self.state.mkdir()
         path = self.state / 'state.json'
-        original = json.dumps({'always_on': True, 'sessions': {}, 'emitted': {'invalid': 'invalid'}})
+        original = json.dumps(
+            {'always_on': True, 'sessions': {}, 'emitted': {'invalid': 'invalid'}}
+        )
         path.write_text(original)
-        r = subprocess.run(self.command, input=json.dumps({'hook_event_name': 'SessionStart',
-                           'session_id': 'synthetic-session', 'source': 'compact'}),
-                           capture_output=True, text=True)
+        r = subprocess.run(
+            self.command,
+            input=json.dumps(
+                {
+                    'hook_event_name': 'SessionStart',
+                    'session_id': 'synthetic-session',
+                    'source': 'compact',
+                }
+            ),
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 1)
         self.assertEqual(path.read_text(), original)
 
@@ -145,33 +178,54 @@ class HookTests(unittest.TestCase):
         self.assertIn('is OFF', self.event(source='compact'))
 
     def test_russian_display_name_controls(self):
-        self.assertTrue(self.control('\u0412\u043a\u043b\u044e\u0447\u0438 \u041f\u0430\u043b\u044b\u0447\u0430.').endswith(self.core()))
-        self.control('\u041e\u0442\u043a\u043b\u044e\u0447\u0438 \u041f\u0430\u043b\u044b\u0447\u0430.')
+        self.assertTrue(
+            self.control(
+                '\u0412\u043a\u043b\u044e\u0447\u0438 \u041f\u0430\u043b\u044b\u0447\u0430.'
+            ).endswith(self.core())
+        )
+        self.control(
+            '\u041e\u0442\u043a\u043b\u044e\u0447\u0438 \u041f\u0430\u043b\u044b\u0447\u0430.'
+        )
         self.assertIn('is OFF', self.event(source='compact'))
-        self.control('\u0412\u043a\u043b\u044e\u0447\u0438 \u041f\u0430\u043b\u044b\u0447\u0430 \u0432\u0441\u0435\u0433\u0434\u0430.')
+        self.control(
+            '\u0412\u043a\u043b\u044e\u0447\u0438 \u041f\u0430\u043b\u044b\u0447\u0430 \u0432\u0441\u0435\u0433\u0434\u0430.'
+        )
         self.assertIn('is ON', self.event(source='startup', sid='new'))
-        self.control('\u041e\u0442\u043a\u043b\u044e\u0447\u0438 \u043f\u043e\u0441\u0442\u043e\u044f\u043d\u043d\u043e\u0435 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u041f\u0430\u043b\u044b\u0447\u0430.')
+        self.control(
+            '\u041e\u0442\u043a\u043b\u044e\u0447\u0438 \u043f\u043e\u0441\u0442\u043e\u044f\u043d\u043d\u043e\u0435 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u041f\u0430\u043b\u044b\u0447\u0430.'
+        )
         self.assertIn('is OFF', self.event(source='startup', sid='newer'))
 
     def test_worded_controls_match_as_whole_messages(self):
         expected = {
-            'Отключи Палыча, пожалуйста.': 'off', 'Выключи палыча здесь!': 'off',
-            'Turn off palych please': 'off', 'Disable palych for this conversation.': 'off',
-            'Включи Палыча для этого разговора, пожалуйста': 'on', 'turn on palych': 'on',
-            'Включи Палыча навсегда.': 'always-on', 'Enable palych always, please.': 'always-on',
-            'Отключи Палыча навсегда.': 'always-off', 'Disable palych always.': 'always-off',
+            'Отключи Палыча, пожалуйста.': 'off',
+            'Выключи палыча здесь!': 'off',
+            'Turn off palych please': 'off',
+            'Disable palych for this conversation.': 'off',
+            'Включи Палыча для этого разговора, пожалуйста': 'on',
+            'turn on palych': 'on',
+            'Включи Палыча навсегда.': 'always-on',
+            'Enable palych always, please.': 'always-on',
+            'Отключи Палыча навсегда.': 'always-off',
+            'Disable palych always.': 'always-off',
             'Отключи постоянное включение палыча': 'always-off',
         }
         for prompt, mode in expected.items():
             context = self.control(prompt, sid=mode + prompt)
             self.assertIsNotNone(context, prompt)
             self.assertEqual(json.loads(context.splitlines()[1])['mode'], mode, prompt)
-        for prompt in ('Отключи палыча и объясни кэш.', 'Palych off', 'Please disable the palych rules',
-                       'Включи Палыча всегда, когда я пишу по-русски.'):
+        for prompt in (
+            'Отключи палыча и объясни кэш.',
+            'Palych off',
+            'Please disable the palych rules',
+            'Включи Палыча всегда, когда я пишу по-русски.',
+        ):
             self.assertIsNone(self.control(prompt, sid='none' + prompt), prompt)
 
     def test_global_block_suppresses_core_and_names_the_file(self):
-        (self.config / 'CLAUDE.md').write_text('# Mine\n\n<!-- palych:start -->\nrules\n<!-- palych:end -->\n')
+        (self.config / 'CLAUDE.md').write_text(
+            '# Mine\n\n<!-- palych:start -->\nrules\n<!-- palych:end -->\n'
+        )
         (self.config / 'AGENTS.md').write_text('<!-- palych:start -->\n')
         for host, name in (('claude-code', 'CLAUDE.md'), ('codex', 'AGENTS.md')):
             for source in ('startup', 'compact'):
@@ -259,15 +313,22 @@ class HookTests(unittest.TestCase):
     def rollout(self, sid, parent, line=None):
         # Synthetic Codex fork rollout: only the first (session_meta) line matters.
         path = self.base / f'rollout-{sid}.jsonl'
-        meta = {'type': 'session_meta',
-                'payload': {'id': sid, 'session_id': sid, 'forked_from_id': parent}}
-        path.write_text((line if line is not None else json.dumps(meta)) + '\n'
-                        + json.dumps({'type': 'response_item', 'payload': {}}) + '\n')
+        meta = {
+            'type': 'session_meta',
+            'payload': {'id': sid, 'session_id': sid, 'forked_from_id': parent},
+        }
+        path.write_text(
+            (line if line is not None else json.dumps(meta))
+            + '\n'
+            + json.dumps({'type': 'response_item', 'payload': {}})
+            + '\n'
+        )
         return str(path)
 
     def fork(self, sid, parent, host='codex', **kwargs):
-        return self.event(source='fork', sid=sid, host=host,
-                          transcript_path=self.rollout(sid, parent, **kwargs))
+        return self.event(
+            source='fork', sid=sid, host=host, transcript_path=self.rollout(sid, parent, **kwargs)
+        )
 
     def test_codex_fork_does_not_repeat_parent_core(self):
         self.assertTrue(self.event(source='startup').endswith(self.core()))
@@ -300,9 +361,14 @@ class HookTests(unittest.TestCase):
         cases = {
             'missing': {'transcript_path': str(self.base / 'missing.jsonl')},
             'none': {'transcript_path': None},
-            'malformed': {'transcript_path': self.rollout('malformed', 'synthetic-session', line='{')},
-            'other-type': {'transcript_path': self.rollout(
-                'other-type', 'synthetic-session', line=json.dumps({'type': 'response_item'}))},
+            'malformed': {
+                'transcript_path': self.rollout('malformed', 'synthetic-session', line='{')
+            },
+            'other-type': {
+                'transcript_path': self.rollout(
+                    'other-type', 'synthetic-session', line=json.dumps({'type': 'response_item'})
+                )
+            },
             'other-id': {'transcript_path': self.rollout('someone-else', 'synthetic-session')},
         }
         for sid, extra in cases.items():
@@ -315,8 +381,12 @@ class HookTests(unittest.TestCase):
         self.assertTrue(context.endswith(self.core()))
 
     def test_quoted_embedded_and_ordinary_prompts_are_not_controls(self):
-        for prompt in ('«Отключи palych.»', 'Объясни фразу: Отключи palych.',
-                       '```\nEnable palych always.\n```', 'What does HTTP 404 mean?'):
+        for prompt in (
+            '«Отключи palych.»',
+            'Объясни фразу: Отключи palych.',
+            '```\nEnable palych always.\n```',
+            'What does HTTP 404 mean?',
+        ):
             self.assertIsNone(self.control(prompt))
         self.assertFalse(self.state.exists())
 
@@ -340,28 +410,43 @@ class HookTests(unittest.TestCase):
         self.state.mkdir()
         config = self.state / 'state.json'
         config.write_text('{broken')
-        r = subprocess.run(self.command, input=json.dumps({'hook_event_name': 'SessionStart',
-                           'session_id': 's', 'source': 'compact'}), capture_output=True, text=True)
+        r = subprocess.run(
+            self.command,
+            input=json.dumps(
+                {'hook_event_name': 'SessionStart', 'session_id': 's', 'source': 'compact'}
+            ),
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 1)
         self.assertEqual(r.stdout, '')
         self.assertEqual(config.read_text(), '{broken')
 
     def test_natural_language_state_sync_helper(self):
-        r = subprocess.run(self.command + ['set', '--session', 'synthetic-session', '--mode', 'on'],
-                           capture_output=True, text=True)
+        r = subprocess.run(
+            [*self.command, 'set', '--session', 'synthetic-session', '--mode', 'on'],
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), {'enabled': True, 'saved': True})
         self.assertIn('is ON', self.event(source='compact'))
 
     def test_invalid_event_cannot_write(self):
-        r = subprocess.run(self.command, input='{"hook_event_name":"UserPromptSubmit",'
-                           '"prompt":"Enable palych.","session_id":null}',
-                           capture_output=True, text=True)
+        r = subprocess.run(
+            self.command,
+            input='{"hook_event_name":"UserPromptSubmit",'
+            '"prompt":"Enable palych.","session_id":null}',
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 1)
         self.assertFalse(self.state.exists())
 
     def test_subagent_and_unknown_events_do_not_mutate_parent(self):
-        self.assertIsNone(self.event('UserPromptSubmit', prompt='Enable palych.', agent_id='worker'))
+        self.assertIsNone(
+            self.event('UserPromptSubmit', prompt='Enable palych.', agent_id='worker')
+        )
         self.assertIsNone(self.event('PostToolUse'))
         self.assertFalse(self.state.exists())
 
@@ -372,6 +457,7 @@ class HookTests(unittest.TestCase):
         hook = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(hook)
         from unittest.mock import patch
+
         with patch.object(hook.os, 'replace', side_effect=OSError('simulated commit failure')):
             with self.assertRaises(OSError):
                 hook.set_mode(self.state, 'synthetic-session', 'always-on')
@@ -380,9 +466,15 @@ class HookTests(unittest.TestCase):
         self.assertFalse(list(self.state.glob('.state-*')))
 
     def test_concurrent_sessions_do_not_lose_updates(self):
-        jobs = [subprocess.Popen(self.command + ['set', '--session', f's{i}', '--mode', 'on'],
-                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-                for i in range(8)]
+        jobs = [
+            subprocess.Popen(
+                [*self.command, 'set', '--session', f's{i}', '--mode', 'on'],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            for i in range(8)
+        ]
         for job in jobs:
             _, err = job.communicate(timeout=10)
             self.assertEqual(job.returncode, 0, err)

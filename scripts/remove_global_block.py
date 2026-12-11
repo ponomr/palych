@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """Find or remove the Palych block that releases before 0.10.0 wrote into global
 instructions. Palych no longer writes host instruction files; no network access."""
+
 import argparse
-from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import stat
 import sys
 import tempfile
 import uuid
+from contextlib import contextmanager
+from pathlib import Path
 
 START = '<!-- palych:start -->\n'
 END = '<!-- palych:end -->\n\n'
@@ -32,7 +33,7 @@ def locate(text):
     start = text.index(START)
     end = text.index(END, start) + len(END)
     stamp = STAMP.match(text, start + len(START))
-    if not stamp or digest(text[stamp.end():end - len(END)]) != stamp.group(1):
+    if not stamp or digest(text[stamp.end() : end - len(END)]) != stamp.group(1):
         raise ValueError('Palych block was edited; keep your edits and remove it by hand')
     return start, end
 
@@ -78,7 +79,7 @@ def backup(config, path, original):
 
 def strip(config, path, original, span):
     text = original.decode('utf-8')
-    updated = text[:span[0]] + text[span[1]:]
+    updated = text[: span[0]] + text[span[1] :]
     saved = backup(config, path, original)
     fd, temporary = tempfile.mkstemp(prefix='.palych-', dir=config)
     try:

@@ -1,10 +1,11 @@
 """Generated host packages follow the standalone skill and stay in sync with it."""
+
 import importlib.util
 import json
-from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -31,19 +32,28 @@ class PackageTests(unittest.TestCase):
         claude = json.loads(self.content('.claude-plugin/marketplace.json'))
         codex = json.loads(self.content('.agents/plugins/marketplace.json'))
         cursor = json.loads(self.content('.cursor-plugin/marketplace.json'))
-        sources = [claude['plugins'][0]['source'], codex['plugins'][0]['source']['path'],
-                   cursor['plugins'][0]['source']]
+        sources = [
+            claude['plugins'][0]['source'],
+            codex['plugins'][0]['source']['path'],
+            cursor['plugins'][0]['source'],
+        ]
         for source in sources:
             relative = source.removeprefix('./')
             self.assertNotIn('..', relative)
-            self.assertTrue(any(path == relative or path.startswith(relative + '/')
-                                for path in self.files), source)
+            self.assertTrue(
+                any(path == relative or path.startswith(relative + '/') for path in self.files),
+                source,
+            )
 
     def test_claude_catalog_lists_the_band_mod(self):
         claude = json.loads(self.content('.claude-plugin/marketplace.json'))
         mod = next(p for p in claude['plugins'] if p['name'] == 'palych-toggle')
-        manifest = json.loads((ROOT / mod['source'] / '.claude-plugin/plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual((mod['version'], mod['description']), (manifest['version'], manifest['description']))
+        manifest = json.loads(
+            (ROOT / mod['source'] / '.claude-plugin/plugin.json').read_text(encoding='utf-8')
+        )
+        self.assertEqual(
+            (mod['version'], mod['description']), (manifest['version'], manifest['description'])
+        )
 
     def test_skill_folder_is_self_contained(self):
         skill = (ROOT / 'skills/palych/SKILL.md').read_text(encoding='utf-8')
@@ -58,7 +68,9 @@ class PackageTests(unittest.TestCase):
             for name in ('skills', 'LICENSE', 'adapters', 'assets', 'scripts', 'mods'):
                 source = ROOT / name
                 (shutil.copytree if source.is_dir() else shutil.copy2)(source, root / name)
-            module_spec = importlib.util.spec_from_file_location('copy', root / 'scripts/build_packages.py')
+            module_spec = importlib.util.spec_from_file_location(
+                'copy', root / 'scripts/build_packages.py'
+            )
             copy = importlib.util.module_from_spec(module_spec)
             module_spec.loader.exec_module(copy)
             copy.write(root)

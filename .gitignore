@@ -2,5 +2,6 @@ __pycache__/
 *.py[cod]
 dist/
 .venv/
+.venv-check/
 .compound-engineering/
 .DS_Store

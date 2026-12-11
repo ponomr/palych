@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Build an optional plugin from the standalone skill; do not install it."""
+
 import argparse
 import json
-from pathlib import Path
 import shutil
 import tempfile
+from pathlib import Path
 
 VERSION = '0.11.0'
 SKILL = Path('skills/palych')
@@ -17,8 +18,12 @@ def build(source, target, host):
         raise ValueError('output already exists; choose a new path')
     target.parent.mkdir(parents=True, exist_ok=True)
     # Validate the complete source inventory before writing a partial package.
-    inventory = [source / SKILL / 'SKILL.md', source / 'LICENSE', source / 'adapters/session_hook.py',
-                 source / 'assets/icon.png']
+    inventory = [
+        source / SKILL / 'SKILL.md',
+        source / 'LICENSE',
+        source / 'adapters/session_hook.py',
+        source / 'assets/icon.png',
+    ]
     inventory += list((source / SKILL / 'references').glob('*.md'))
     for path in inventory:
         if path.is_symlink() or not path.is_file():
@@ -41,27 +46,42 @@ def build(source, target, host):
         hooks.mkdir()
         shutil.copy2(source / 'adapters/session_hook.py', hooks / 'session_hook.py')
         env = 'PLUGIN_ROOT' if host == 'codex' else 'CLAUDE_PLUGIN_ROOT'
-        handler = {'type': 'command', 'command': f'python3 "${{{env}}}/hooks/session_hook.py" --host {host}', 'timeout': 10}
+        handler = {
+            'type': 'command',
+            'command': f'python3 "${{{env}}}/hooks/session_hook.py" --host {host}',
+            'timeout': 10,
+        }
         # The full core is deliberately restored after compaction. Codex's default
         # hook output threshold could spill it; this bound keeps this small skill inline.
         if host == 'codex':
             handler['additionalContextLimit'] = 6000
-        config = {'hooks': {
-            'SessionStart': [{'matcher': '^(startup|resume|clear|compact|fork)$', 'hooks': [handler]}],
-            'UserPromptSubmit': [{'hooks': [handler]}],
-        }}
+        config = {
+            'hooks': {
+                'SessionStart': [
+                    {'matcher': '^(startup|resume|clear|compact|fork)$', 'hooks': [handler]}
+                ],
+                'UserPromptSubmit': [{'hooks': [handler]}],
+            }
+        }
         (hooks / 'hooks.json').write_text(json.dumps(config, indent=2) + '\n', encoding='utf-8')
         directory = staging / ('.codex-plugin' if host == 'codex' else '.claude-plugin')
         directory.mkdir()
-        manifest = {'name': 'palych', 'version': VERSION, 'description': DESCRIPTION,
-                    'author': {'name': 'ponomr', 'url': 'https://github.com/ponomr'},
-                    'homepage': 'https://github.com/ponomr/palych',
-                    'repository': 'https://github.com/ponomr/palych',
-                    'license': 'MIT', 'skills': './skills/'}
+        manifest = {
+            'name': 'palych',
+            'version': VERSION,
+            'description': DESCRIPTION,
+            'author': {'name': 'ponomr', 'url': 'https://github.com/ponomr'},
+            'homepage': 'https://github.com/ponomr/palych',
+            'repository': 'https://github.com/ponomr/palych',
+            'license': 'MIT',
+            'skills': './skills/',
+        }
         if host == 'claude-code':
             # Claude's directory reads the default .claude-plugin/icon.png (square PNG, 512-2048 px).
             shutil.copy2(source / 'assets/icon.png', directory / 'icon.png')
-        (directory / 'plugin.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        (directory / 'plugin.json').write_text(
+            json.dumps(manifest, indent=2) + '\n', encoding='utf-8'
+        )
         staging.rename(target)
     finally:
         if staging.exists():

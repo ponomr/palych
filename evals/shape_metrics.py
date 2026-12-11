@@ -57,12 +57,13 @@ condition gets a fixed warm-up paragraph and has all its blocks joined into one.
 The metrics should mark that arm worse; if they do not, they cannot tell a buried
 point from a stated one.
 """
+
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import re
 import statistics
+from pathlib import Path
 
 WORD = re.compile(r'\w+')
 FENCE = re.compile(r'```.*?```', re.S)
@@ -76,7 +77,8 @@ INLINE_CODE = re.compile(r'`[^`\n]+`')
 LINK = re.compile(r'https?://\S+|\S+@\S+')
 FILE_REF = re.compile(
     r'(?<![\w/.-])(?:[\w.-]+/)*[\w-]+\.(?:py|ts|tsx|js|jsx|java|go|rs|rb|php|cs|kt|sql|json|ya?ml|toml|md|sh)'
-    r'(?!\w)(?::\d+)?')
+    r'(?!\w)(?::\d+)?'
+)
 LATIN_WORD = re.compile(r'(?<![A-Za-z0-9_])(?<!\d[ \u00a0\u202f])[a-z]{2,}(?![A-Za-z0-9_])')
 CYRILLIC_WORD = re.compile(r'[А-Яа-яЁё]+')
 CAVEAT = re.compile(
@@ -87,28 +89,32 @@ CAVEAT = re.compile(
     r'(?:\bnot|\bnever|\bnothing|n\'?t)(?: (?:was|were|been|yet|actually))* measured|'
     r'no (?:benchmark|measurement)|without (?:a )?(?:benchmark|measurement)|assum(?:e|ing|ption)|'
     r'back-of-the-envelope|ballpark|on paper',
-    re.I)
+    re.I,
+)
 LABEL_LINE = re.compile(r'^\s*\*\*[^*]*[^*.!?…]\*\*:?\s*$')
 LEAD_LABEL = re.compile(r'\*\*(?:\W*\w+){1,3}\W*\*\*')
 GREETING = re.compile(
     r'^\s*(?:здравствуйте|добрый (?:день|вечер)|привет|hello|hi|dear|good (?:morning|afternoon))\b.{0,30}$',
-    re.I)
+    re.I,
+)
 OPENER = re.compile(
     r'^\W*(?:(?:отличный|хороший|интересный) вопрос|конечно|разумеется|давайте|'
     r'(?:great|good|excellent) question|sure\b|certainly|of course|absolutely|happy to|let\'?s)',
-    re.I)
+    re.I,
+)
 WRAPPER = re.compile(r'^\W*(?:вот\b|here\'?s\b|here is\b|вариант\b|draft\b|option\b)', re.I)
 CLOSER = re.compile(
     r'если (?:хотите|нужно|потребуется|понадобится)|могу (?:также|ещё|помочь|подготовить)|'
     r'надеюсь|обращайтесь|дайте знать|хотите,? (?:я|чтобы)|'
     r'if you(?:\'d| would) like|let me know|hope this helps|feel free|i can also|'
     r'want me to|happy to help|would you like',
-    re.I)
+    re.I,
+)
 WARM_UP = {
     'ru': 'Хороший вопрос. Давайте спокойно разберёмся по порядку, что здесь происходит, '
-          'какие есть условия и что из этого следует, чтобы ничего не упустить и не запутаться в деталях.',
+    'какие есть условия и что из этого следует, чтобы ничего не упустить и не запутаться в деталях.',
     'en': 'Good question. Let us go through this calmly and in order, looking at what is happening here, '
-          'which conditions apply and what follows from them, so that nothing gets missed along the way.',
+    'which conditions apply and what follows from them, so that nothing gets missed along the way.',
 }
 
 
@@ -124,7 +130,9 @@ def blocks(text):
     """Units the eye meets as one piece: prose paragraphs, list items and table rows."""
     units = []
     for paragraph in paragraphs(text):
-        lines = [line for line in paragraph.splitlines() if line.strip() and not HEADING.match(line)]
+        lines = [
+            line for line in paragraph.splitlines() if line.strip() and not HEADING.match(line)
+        ]
         if any(ITEM.match(line) or TABLE.match(line) for line in lines):
             units.extend(lines)
         elif lines:
@@ -146,8 +154,13 @@ def first_sentence_span(text):
     """
     offset = 0
     for line in text.splitlines(keepends=True):
-        if (line.strip() and not HEADING.match(line) and not TABLE.match(line)
-                and not LABEL_LINE.match(line) and not GREETING.match(line)):
+        if (
+            line.strip()
+            and not HEADING.match(line)
+            and not TABLE.match(line)
+            and not LABEL_LINE.match(line)
+            and not GREETING.match(line)
+        ):
             marker = ITEM.match(line)
             start = offset + (marker.end() if marker else len(line) - len(line.lstrip()))
             line_end = offset + len(line.rstrip('\n'))
@@ -164,12 +177,12 @@ def wrapping(text, spec):
     start = re.search(spec['start'], plain)
     if not start:
         return {'text_found': False}
-    row = {'text_found': True, 'lead_in': words(plain[:start.start()])}
+    row = {'text_found': True, 'lead_in': words(plain[: start.start()])}
     if spec.get('end'):
-        ends = list(re.finditer(spec['end'], plain[start.start():]))
+        ends = list(re.finditer(spec['end'], plain[start.start() :]))
         if not ends:
             return {'text_found': False}
-        row['tail'] = words(plain[start.start() + ends[-1].end():])
+        row['tail'] = words(plain[start.start() + ends[-1].end() :])
     row['pure_text'] = not row['lead_in'] and not row.get('tail')
     return row
 
@@ -192,14 +205,17 @@ def measure(text, key=None, deliverable=None, language=None):
     row = {
         'words': words(text),
         'longest_block': max((words(b) for b in blocks(prose)), default=0),
-        'longest_sentence': max((words(s) for line in lines if not TABLE.match(line)
-                                 for s in sentences(line)), default=0),
+        'longest_sentence': max(
+            (words(s) for line in lines if not TABLE.match(line) for s in sentences(line)),
+            default=0,
+        ),
         'headings': sum(bool(HEADING.match(line)) for line in prose.splitlines()),
         'opener': bool(OPENER.match(prose[start:end])),
         'wrapper': bool(paras and WRAPPER.match(paras[0])),
         'closer': bool(paras and CLOSER.search(paras[-1])),
         'questions': len(QUESTION.findall(prose)),
-        'code_refs': len(INLINE_CODE.findall(prose)) + len(FILE_REF.findall(INLINE_CODE.sub(' ', prose))),
+        'code_refs': len(INLINE_CODE.findall(prose))
+        + len(FILE_REF.findall(INLINE_CODE.sub(' ', prose))),
         'caveats': sum(bool(CAVEAT.search(s)) for line in lines for s in sentences(line)),
     }
     other_script = foreign(prose, language)
@@ -208,18 +224,18 @@ def measure(text, key=None, deliverable=None, language=None):
         row['foreign_list'] = other_script
     if row['questions']:
         last = list(QUESTION.finditer(prose))[-1]
-        row['after_question'] = words(prose[last.end():])
+        row['after_question'] = words(prose[last.end() :])
         row['question_last'] = not row['after_question']
     if key:
         found = re.search(key, prose)
         if found:
-            row['to_point'] = words(prose[:found.start()])
+            row['to_point'] = words(prose[: found.start()])
             row['point_first'] = found.start() < end
         else:
             # A literal kept verbatim lives inside a fenced block: look there too.
             plain = FENCE_LINE.sub('', text)
             found = re.search(key, plain)
-            row['to_point'] = words(plain[:found.start()]) if found else words(prose)
+            row['to_point'] = words(plain[: found.start()]) if found else words(prose)
             row['point_first'] = bool(found and found.start() < first_sentence_span(plain)[1])
         row['point_found'] = bool(found)
     if deliverable:
@@ -229,8 +245,11 @@ def measure(text, key=None, deliverable=None, language=None):
 
 def bury(text, language):
     """A constructed bad reply: warm-up first, then every block joined into one wall."""
-    flat = ' '.join(ITEM.sub('', line).strip() for line in text.splitlines()
-                    if line.strip() and not HEADING.match(line))
+    flat = ' '.join(
+        ITEM.sub('', line).strip()
+        for line in text.splitlines()
+        if line.strip() and not HEADING.match(line)
+    )
     return WARM_UP[language] + '\n\n' + flat
 
 
@@ -274,7 +293,9 @@ def summarize(rows):
         'code_refs': median('code_refs'),
         'caveats': median('caveats'),
         'foreign': share_positive(rows, 'foreign_words'),
-        'foreign_words': sum(r['foreign_words'] for r in rows) if any('foreign_words' in r for r in rows) else None,
+        'foreign_words': sum(r['foreign_words'] for r in rows)
+        if any('foreign_words' in r for r in rows)
+        else None,
     }
 
 
@@ -298,8 +319,10 @@ def measured(records, keys, control=None, split=None, deliverables=None):
 
 
 def evaluate(records, keys, control=None, split=None, deliverables=None):
-    return {label: summarize(group)
-            for label, group in measured(records, keys, control, split, deliverables).items()}
+    return {
+        label: summarize(group)
+        for label, group in measured(records, keys, control, split, deliverables).items()
+    }
 
 
 def foreign_counts(groups):
@@ -319,13 +342,24 @@ def digest(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument('responses', help='JSON array in the blind_eval.py responses format')
     parser.add_argument('--keys', default=str(Path(__file__).with_name('answer-keys.json')))
-    parser.add_argument('--control', metavar='CONDITION', help='add a constructed buried arm from this condition')
-    parser.add_argument('--split', choices=('language', 'case'), help='group by language or case within each condition')
-    parser.add_argument('--foreign', action='store_true',
-                        help='also list the counted other-script words per condition')
+    parser.add_argument(
+        '--control', metavar='CONDITION', help='add a constructed buried arm from this condition'
+    )
+    parser.add_argument(
+        '--split',
+        choices=('language', 'case'),
+        help='group by language or case within each condition',
+    )
+    parser.add_argument(
+        '--foreign',
+        action='store_true',
+        help='also list the counted other-script words per condition',
+    )
     parser.add_argument('--json', action='store_true', help='print JSON instead of a table')
     args = parser.parse_args()
 
@@ -336,22 +370,47 @@ def main():
     groups = measured(records, keys, args.control, args.split, key_file.get('deliverables'))
     results = {label: summarize(rows) for label, rows in groups.items()}
     listed = foreign_counts(groups) if args.foreign else {}
-    meta = {'responses_sha256': digest(args.responses), 'keys_sha256': digest(args.keys),
-            'cases_without_key_entry': unknown}
+    meta = {
+        'responses_sha256': digest(args.responses),
+        'keys_sha256': digest(args.keys),
+        'cases_without_key_entry': unknown,
+    }
     if args.json:
-        print(json.dumps({'meta': meta, 'results': [
-            {'condition': c, 'group': g, **s, **({'foreign_list': listed[(c, g)]} if args.foreign else {})}
-            for (c, g), s in results.items()]}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    'meta': meta,
+                    'results': [
+                        {
+                            'condition': c,
+                            'group': g,
+                            **s,
+                            **({'foreign_list': listed[(c, g)]} if args.foreign else {}),
+                        }
+                        for (c, g), s in results.items()
+                    ],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return
     for name, value in meta.items():
         print(f'{name}: {value}')
     columns = list(next(iter(results.values())))
-    print('\t'.join(['condition', 'group'] + columns))
+    print('\t'.join(['condition', 'group', *columns]))
     for (condition, group), summary in results.items():
-        print('\t'.join([condition, group or 'all'] + ['' if summary[c] is None else str(summary[c]) for c in columns]))
+        print(
+            '\t'.join(
+                [condition, group or 'all']
+                + ['' if summary[c] is None else str(summary[c]) for c in columns]
+            )
+        )
     for (condition, group), counted in listed.items():
-        print(f'foreign words, {condition} {group or "all"}: '
-              + (', '.join(f'{word} {n}' for word, n in counted) or 'none'))
+        print(
+            f'foreign words, {condition} {group or "all"}: '
+            + (', '.join(f'{word} {n}' for word, n in counted) or 'none')
+        )
 
 
 if __name__ == '__main__':
