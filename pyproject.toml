@@ -1,7 +1,7 @@
 # Tool configuration only; the repository is not a Python package.
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py39"  # adapters document Python 3.9+; keep rewrites 3.9-safe
 extend-exclude = ["evals/code-tasks", "packages"]  # fixtures for model evals; generated copies
 
 [tool.ruff.lint]
