@@ -4,6 +4,8 @@
 # PATH or from a virtualenv at $PALYCH_VENV (default .venv-check, created on demand).
 set -eu
 cd "$(dirname "$0")/.."
+# A hook started from a linked worktree inherits GIT_DIR and friends; tests that run git would hit this repo.
+unset $(git rev-parse --local-env-vars)
 
 if ! command -v ruff >/dev/null 2>&1 || ! command -v mypy >/dev/null 2>&1 || ! command -v vulture >/dev/null 2>&1; then
   venv="${PALYCH_VENV:-.venv-check}"
