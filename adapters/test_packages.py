@@ -108,6 +108,13 @@ class PackageTests(unittest.TestCase):
                 command = hooks[event][0]['hooks'][0]['command']
                 self.assertTrue(command.endswith(f'--host {host}'))
 
+    def test_marketplace_metadata_tracks_the_plugin_manifest(self):
+        plugin = json.loads(self.content('packages/codex/.codex-plugin/plugin.json'))
+        expected = {key: plugin[key] for key in ('description', 'version')}
+        for host in ('claude', 'cursor'):
+            catalog = json.loads(self.content(f'.{host}-plugin/marketplace.json'))
+            self.assertEqual(catalog['metadata'], expected)
+
 
 if __name__ == '__main__':
     unittest.main()
