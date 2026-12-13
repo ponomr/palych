@@ -115,6 +115,23 @@ class PackageTests(unittest.TestCase):
             catalog = json.loads(self.content(f'.{host}-plugin/marketplace.json'))
             self.assertEqual(catalog['metadata'], expected)
 
+    def test_status_log_keeps_early_and_recent_evidence_in_order(self):
+        folder = ROOT / 'docs/history'
+        log = (folder / 'STATUS-LOG.md').read_text(encoding='utf-8')
+        for name in ('october-29', 'october-15', 'october-12'):
+            path = f'STATUS-{name}.md'
+            if f']({path})' in log:
+                log += (folder / path).read_text(encoding='utf-8')
+        headings = [
+            '## Release 0.11.0:',
+            '## Quality run on the current core',
+            '## Prompt-cache share',
+            '## No-reassurance candidate',
+            '## 0.5.0 installation',
+        ]
+        offsets = [log.index(heading) for heading in headings]
+        self.assertEqual(offsets, sorted(offsets))
+
 
 if __name__ == '__main__':
     unittest.main()

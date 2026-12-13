@@ -79,3 +79,17 @@ These checks measure local behavior only. No live model or host trial ran.
 | Copy the same reference list that passed validation | 114 | 19 | 0 | 1478 | 4 |
 | Generate each host package from its host name | 115 | 19 | 0 | 1478 | 4 |
 | Reuse version and description across catalogs | 116 | 19 | 0 | 1478 | 4 |
+| Split the development log at complete records | 117 | 19 | 0 | 825 | 3 |
+
+## Review against 7fb6414
+
+The builder signatures are unchanged. Fresh builds in empty directories
+matched both committed plugin trees byte for byte. Catalog drift was empty.
+No new runtime layer, dependencies, release, installation or live trial.
+The Claude validator passed with the same TypeScript warnings before and
+after the builder edits. The mod and its tests are unchanged.
+
+Reassembling the history without the new headings and index preserved
+all 50 records in order. The longest history file now has 457 lines.
+The largest text outside preserved evidence is adapters/test_session_hook.py
+at 496 lines.
