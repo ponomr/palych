@@ -101,6 +101,13 @@ class PackageTests(unittest.TestCase):
             }
             self.assertEqual(actual, expected)
 
+    def test_bundled_hooks_target_their_own_host(self):
+        for host in ('claude-code', 'codex'):
+            hooks = json.loads(self.content(f'packages/{host}/hooks/hooks.json'))['hooks']
+            for event in ('SessionStart', 'UserPromptSubmit'):
+                command = hooks[event][0]['hooks'][0]['command']
+                self.assertTrue(command.endswith(f'--host {host}'))
+
 
 if __name__ == '__main__':
     unittest.main()

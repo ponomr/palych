@@ -77,3 +77,4 @@ These checks measure local behavior only. No live model or host trial ran.
 | main 7fb6414 | 112 | 19 | 0 | 1478 | 4 |
 | Use the canonical skill path in staging | 113 | 19 | 0 | 1478 | 4 |
 | Copy the same reference list that passed validation | 114 | 19 | 0 | 1478 | 4 |
+| Generate each host package from its host name | 115 | 19 | 0 | 1478 | 4 |
