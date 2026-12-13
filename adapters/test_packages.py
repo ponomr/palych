@@ -89,6 +89,18 @@ class PackageTests(unittest.TestCase):
             path = f'packages/{host}/{builder.SKILL.as_posix()}/SKILL.md'
             self.assertIn('(../../README.md)', self.content(path))
 
+    def test_copy_only_markdown_references_with_their_original_bytes(self):
+        references = ROOT / 'skills/palych/references'
+        expected = {p.name: p.read_bytes() for p in references.glob('*.md')}
+        for host in ('codex', 'claude-code'):
+            prefix = f'packages/{host}/skills/palych/references/'
+            actual = {
+                key.removeprefix(prefix): data
+                for key, data in self.files.items()
+                if key.startswith(prefix)
+            }
+            self.assertEqual(actual, expected)
+
 
 if __name__ == '__main__':
     unittest.main()

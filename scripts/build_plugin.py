@@ -24,7 +24,8 @@ def build(source, target, host):
         source / 'adapters/session_hook.py',
         source / 'assets/icon.png',
     ]
-    inventory += list((source / SKILL / 'references').glob('*.md'))
+    references = list((source / SKILL / 'references').glob('*.md'))
+    inventory += references
     for path in inventory:
         if path.is_symlink() or not path.is_file():
             raise ValueError(f'not a regular source file: {path.name}')
@@ -32,8 +33,9 @@ def build(source, target, host):
     try:
         skill = staging / SKILL
         skill.mkdir(parents=True)
-        for path in (source / SKILL / 'references').glob('*.md'):
-            (skill / 'references').mkdir(exist_ok=True)
+        if references:
+            (skill / 'references').mkdir()
+        for path in references:
             shutil.copy2(path, skill / 'references' / path.name)
         # Redirect the adapter pointer to the bundled docs; development protocols
         # are intentionally absent from the runtime core.
