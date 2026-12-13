@@ -51,8 +51,8 @@ def render(source=ROOT):
     rules = rules_module.payload(source)
     license_text = (source / 'LICENSE').read_bytes()
     files = {}
-    files.update(plugin_files(source, 'claude-code', f'{PACKAGES}/claude-code', builder))
-    files.update(plugin_files(source, 'codex', f'{PACKAGES}/codex', builder))
+    for host in ('claude-code', 'codex'):
+        files.update(plugin_files(source, host, f'{PACKAGES}/{host}', builder))
 
     # Cursor has no session hooks; an always-applied rule keeps the core active.
     cursor = f'{PACKAGES}/cursor'
