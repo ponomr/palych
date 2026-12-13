@@ -83,6 +83,12 @@ class PackageTests(unittest.TestCase):
             self.assertIn('packages/extra.txt: not produced', problems)
             self.assertIn('.cursor-plugin/marketplace.json: missing', problems)
 
+    def test_both_plugins_keep_the_canonical_skill_location(self):
+        builder = packages.load('build_plugin')
+        for host in ('codex', 'claude-code'):
+            path = f'packages/{host}/{builder.SKILL.as_posix()}/SKILL.md'
+            self.assertIn('(../../README.md)', self.content(path))
+
 
 if __name__ == '__main__':
     unittest.main()

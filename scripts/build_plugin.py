@@ -30,7 +30,7 @@ def build(source, target, host):
             raise ValueError(f'not a regular source file: {path.name}')
     staging = Path(tempfile.mkdtemp(prefix='.palych-', dir=target.parent))
     try:
-        skill = staging / 'skills' / 'palych'
+        skill = staging / SKILL
         skill.mkdir(parents=True)
         for path in (source / SKILL / 'references').glob('*.md'):
             (skill / 'references').mkdir(exist_ok=True)
