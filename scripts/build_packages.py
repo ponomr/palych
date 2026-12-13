@@ -78,16 +78,17 @@ def render(source=ROOT):
     # GitHub path; `hermes -s palych` preloads it.
     files[f'{builder.SKILL.as_posix()}/LICENSE'] = license_text
 
-    entry = {'name': 'palych', 'description': description, 'version': version}
+    metadata = {'description': description, 'version': version}
     mod = json.loads((source / MOD / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
     files['.claude-plugin/marketplace.json'] = data(
         {
             'name': 'palych',
             'owner': OWNER,
-            'metadata': {'description': description, 'version': version},
+            'metadata': metadata,
             'plugins': [
                 {
-                    **entry,
+                    'name': 'palych',
+                    **metadata,
                     'source': f'./{PACKAGES}/claude-code',
                     'author': OWNER,
                     'homepage': REPOSITORY,
@@ -128,7 +129,7 @@ def render(source=ROOT):
         {
             'name': 'palych',
             'owner': OWNER,
-            'metadata': {'description': description, 'version': version},
+            'metadata': metadata,
             'plugins': [
                 {'name': 'palych', 'source': f'./{PACKAGES}/cursor', 'description': description}
             ],
