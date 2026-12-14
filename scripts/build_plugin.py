@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-VERSION = '0.11.0'
+VERSION = '0.11.1'
 SKILL = Path('skills/palych')
 ADAPTER_DOCS = 'https://github.com/ponomr/palych/blob/main/adapters/README.md'
 DESCRIPTION = 'Clear conversational replies in Russian and English, enabled by default with persistent mode controls.'
