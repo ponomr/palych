@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.1 — 2026-12-14
 
 - Development: one `scripts/check.sh` (ruff format and lint, mypy, vulture, package check,
   tests) with pinned dev tools, a pre-push hook installer and the same command in CI.
