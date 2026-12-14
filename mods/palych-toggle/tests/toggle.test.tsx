@@ -6,12 +6,22 @@ import { sha256 } from '../hooks/palych-state'
 
 const BAND = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: false,
   maxRows: 10,
   bodyColumns: 80,
   scroll: { offset: 0, bodyRows: 10 },
   view: {},
 } as const
+
+// A prompt and a slash command as the person's Enter raises them.
+const typed = (text: string) => ({ text, wait: false, origin: { kind: 'composer' } as const })
+const slash = (command: string) => ({
+  command,
+  args: '',
+  origin: { kind: 'composer' } as const,
+  presentation: { isFullscreen: false, columns: 80 },
+})
 
 type Node = { props: Record<string, unknown> }
 type Band = {
@@ -48,23 +58,23 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect((await band.find({ type: 'Text', text: 'Палыч' }))?.type).toBe('Text')
     expect(await shown(band, surface)).toBe('Палыч вкл')
 
-    await $.prompt.submit({ text: 'привет' })
+    await $.prompt.submit(typed('привет'))
     expect(seen.at(-1)).toBe(undefined)
 
     await band.press({ key: 'palych-toggle' })
     expect(await shown(band, surface)).toBe('Палыч выкл')
 
-    await $.prompt.submit({ text: 'привет' })
+    await $.prompt.submit(typed('привет'))
     expect(seen.at(-1)?.at(-1)).toContain('Palych is OFF')
-    await $.prompt.submit({ text: 'ещё' })
+    await $.prompt.submit(typed('ещё'))
     expect(seen.at(-1)?.at(-1)).toContain('Palych is OFF')
 
     await band.press({ key: 'palych-toggle' })
     expect(await shown(band, surface)).toBe('Палыч вкл')
 
-    await $.prompt.submit({ text: 'привет' })
+    await $.prompt.submit(typed('привет'))
     expect(seen.at(-1)?.at(-1)).toContain('Palych is ON again')
-    await $.prompt.submit({ text: 'ещё' })
+    await $.prompt.submit(typed('ещё'))
     expect(seen.at(-1)).toBe(undefined)
   })
 
@@ -83,14 +93,14 @@ for (const surface of ['terminal', 'desktop'] as const) {
       props: BAND,
     })
 
-    await $.prompt.submit({ text: 'Отключи Палыча.' })
+    await $.prompt.submit(typed('Отключи Палыча.'))
     expect(seen.at(-1)).toBe(undefined)
     expect(await shown(band, surface)).toBe('Палыч выкл')
 
-    await $.prompt.submit({ text: 'Turn off palych and explain why' })
+    await $.prompt.submit(typed('Turn off palych and explain why'))
     expect(seen.at(-1)?.at(-1)).toContain('Palych is OFF')
 
-    await $.prompt.submit({ text: 'Включи Палыча' })
+    await $.prompt.submit(typed('Включи Палыча'))
     expect(seen.at(-1)).toBe(undefined)
     expect(await shown(band, surface)).toBe('Палыч вкл')
   })
@@ -163,7 +173,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await shown(ui, surface)).toBe('Палыч выкл')
     expect(toasts.at(-1)).toContain('Включи Палыча')
 
-    await $.prompt.submit({ text: 'Включи Палыча' })
+    await $.prompt.submit(typed('Включи Палыча'))
     expect(seen.at(-1)).toBe(undefined)
     expect(await shown(ui, surface)).toBe('Палыч вкл')
   })
@@ -257,10 +267,10 @@ for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ plugin: 'palych-toggle', surface, component: 'AbovePrompt', props: BAND })
     expect(await ui.find({ key: 'palych-toggle' })).not.toBe(undefined)
 
-    expect((await $.command.run({ command: 'palych-tab' })).text).toBe('Панель Палыча скрыта')
+    expect((await $.command.run(slash('palych-tab'))).text).toBe('Панель Палыча скрыта')
     expect(await ui.find({ key: 'palych-toggle' })).toBe(undefined)
 
-    expect((await $.command.run({ command: 'palych-tab' })).text).toBe('Панель Палыча показана')
+    expect((await $.command.run(slash('palych-tab'))).text).toBe('Панель Палыча показана')
     expect(await ui.find({ key: 'palych-toggle' })).not.toBe(undefined)
   })
 }

@@ -29,6 +29,10 @@ const utf8 = (text: string): number[] => {
   return bytes
 }
 
+// Index reads stay in bounds (padded blocks, 64 rounds); `?? 0` only satisfies the checker.
+type Eight = [number, number, number, number, number, number, number, number]
+const at = (xs: readonly number[], i: number): number => xs[i] ?? 0
+
 // The modules have no crypto API; the hook keys sessions by this hex digest.
 export const sha256 = (text: string): string => {
   const bytes = utf8(text)
@@ -40,22 +44,24 @@ export const sha256 = (text: string): string => {
   for (let i = 7; i >= 0; i--) {
     bytes.push(i >= 4 ? 0 : (bits >>> (8 * i)) & 0xff)
   }
-  const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
+  const h: Eight = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
   const w = new Array<number>(64)
   const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n))
   for (let off = 0; off < bytes.length; off += 64) {
     for (let i = 0; i < 16; i++) {
       const j = off + 4 * i
-      w[i] = (bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3]
+      w[i] = (at(bytes, j) << 24) | (at(bytes, j + 1) << 16) | (at(bytes, j + 2) << 8) | at(bytes, j + 3)
     }
     for (let i = 16; i < 64; i++) {
-      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)
-      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10)
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0
+      const w15 = at(w, i - 15)
+      const w2 = at(w, i - 2)
+      const s0 = rotr(w15, 7) ^ rotr(w15, 18) ^ (w15 >>> 3)
+      const s1 = rotr(w2, 17) ^ rotr(w2, 19) ^ (w2 >>> 10)
+      w[i] = (at(w, i - 16) + s0 + at(w, i - 7) + s1) | 0
     }
     let [a, b, c, d, e, f, g, k] = h
     for (let i = 0; i < 64; i++) {
-      const t1 = (k + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0
+      const t1 = (k + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + at(K, i) + at(w, i)) | 0
       const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0
       k = g
       g = f
@@ -68,7 +74,7 @@ export const sha256 = (text: string): string => {
     }
     const next = [a, b, c, d, e, f, g, k]
     for (let i = 0; i < 8; i++) {
-      h[i] = (h[i] + next[i]) | 0
+      h[i] = (at(h, i) + at(next, i)) | 0
     }
   }
   return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
