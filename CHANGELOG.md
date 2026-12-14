@@ -5,6 +5,9 @@
 - Development: one `scripts/check.sh` (ruff format and lint, mypy, vulture, package check,
   tests) with pinned dev tools, a pre-push hook installer and the same command in CI.
   No change to the skill or the packages.
+- palych-toggle: the mod type-checks with no warnings under the current Claude Code
+  types (index reads in the SHA-256 helper, full event inputs in the tests).
+  Behavior is unchanged; the 19 mod tests pass.
 
 ## 0.11.0 — 2026-11-27
 
