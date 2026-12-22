@@ -28,7 +28,9 @@ workflow. Runtime instructions are in `skills/palych/SKILL.md`.
   dated records go to `docs/history/STATUS-LOG.md`.
 - For releases, update the builder's manifest version and `CHANGELOG.md`, run the
   checks, build both host variants into new directories and verify their contents.
-  Installation, live evaluations and publication have separate authorization.
+  A tag and a GitHub release need no approval. Ask the owner before installing Palych
+  on their hosts (their decision of 2026-11-06 is not to), before a paid live evaluation,
+  and before submitting to a catalog or posting an announcement.
 
 ## Map
 
