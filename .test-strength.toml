@@ -1,0 +1,6 @@
+# Only adapters/ tests: evals/code-tasks/ holds fixture "tests" that fail by design,
+# and the tool cannot exclude a subfolder of a test folder.
+tests = ["adapters"]
+code = ["adapters/*", "scripts/*"]
+# Edits the user's global instruction files and builds the published packages.
+risky = ["adapters/*", "scripts/*"]
