@@ -3,6 +3,8 @@
 import importlib.util
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -82,6 +84,27 @@ class PackageTests(unittest.TestCase):
             self.assertIn('packages/cursor/rules/palych.mdc: differs', problems)
             self.assertIn('packages/extra.txt: not produced', problems)
             self.assertIn('.cursor-plugin/marketplace.json: missing', problems)
+
+    def test_the_check_commands_fail_on_an_edited_generated_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            listed = ['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard']
+            for name in subprocess.check_output(listed, cwd=ROOT, text=True).split('\0'):
+                if name:
+                    (root / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ROOT / name, root / name)
+            subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+            commands = (['scripts/check_package.py'], ['scripts/build_packages.py', '--check'])
+
+            def codes():
+                return [
+                    subprocess.run([sys.executable, *c], cwd=root, capture_output=True).returncode
+                    for c in commands
+                ]
+
+            self.assertEqual(codes(), [0, 0])
+            (root / 'packages/cursor/rules/palych.mdc').write_text('edited\n', encoding='utf-8')
+            self.assertEqual(codes(), [1, 1])
 
     def test_both_plugins_keep_the_canonical_skill_location(self):
         builder = packages.load('build_plugin')

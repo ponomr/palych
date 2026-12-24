@@ -79,7 +79,9 @@ class RemoveGlobalBlockTests(unittest.TestCase):
     def test_edited_malformed_and_linked_blocks_are_refused_without_writing(self):
         path = self.config / 'AGENTS.md'
         edited = legacy_block().replace(remover.END, 'Owner edit.\n' + remover.END, 1)
-        for text in (edited, remover.START + 'no stamp or end\n', legacy_block() + legacy_block()):
+        unstamped = remover.START + 'My own notes between the markers.\n' + remover.END
+        broken = (remover.START + 'no stamp or end\n', unstamped, legacy_block() + legacy_block())
+        for text in (edited, *broken):
             with self.subTest(text=text[:40]):
                 path.write_text(text)
                 for action in ('check', 'remove'):
@@ -93,6 +95,60 @@ class RemoveGlobalBlockTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             remover.run(self.config, 'codex', 'remove')
         self.assertEqual(other.read_text(), legacy_block())
+        path.unlink()
+        os.link(other, path)
+        with self.assertRaises(ValueError):
+            remover.run(self.config, 'codex', 'remove')
+        self.assertEqual(path.stat().st_nlink, 2)
+        self.assertEqual(other.read_text(), legacy_block())
+
+    def test_linked_lock_and_backup_folder_are_refused(self):
+        command = [sys.executable, str(ROOT / 'scripts/remove_global_block.py'), 'remove']
+        command += ['--host', 'codex', '--config-dir', str(self.config)]
+        path = self.config / 'AGENTS.md'
+        path.write_text(legacy_block())
+        elsewhere = self.base / 'elsewhere'
+        elsewhere.mkdir()
+        for name, target in [
+            ('.palych-install.lock', elsewhere / 'lock'),
+            ('.palych-backups', elsewhere),
+        ]:
+            with self.subTest(name=name):
+                link = self.config / name
+                link.unlink(missing_ok=True)
+                link.symlink_to(target)
+                result = subprocess.run(command, capture_output=True)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(path.read_text(), legacy_block())
+                self.assertEqual(list(elsewhere.iterdir()), [])
+                link.unlink()
+
+    def test_every_removal_keeps_its_own_backup_in_a_private_folder(self):
+        path = self.config / 'CLAUDE.md'
+        for owner in ('First.', 'Second.'):
+            path.write_text(legacy_block() + owner)
+            remover.run(self.config, 'claude-code', 'remove')
+        folder = self.config / '.palych-backups'
+        self.assertEqual(folder.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(
+            sorted(saved.read_text() for saved in folder.iterdir()),
+            [legacy_block() + 'First.', legacy_block() + 'Second.'],
+        )
+
+    def test_an_edit_made_during_removal_is_not_overwritten(self):
+        path = self.config / 'CLAUDE.md'
+        path.write_text(legacy_block() + 'Before.')
+        backup = remover.backup
+
+        def edit_meanwhile(*args):
+            saved = backup(*args)
+            path.write_text(legacy_block() + 'Written by someone else.')
+            return saved
+
+        with patch.object(remover, 'backup', side_effect=edit_meanwhile):
+            with self.assertRaises(ValueError):
+                remover.run(self.config, 'claude-code', 'remove')
+        self.assertEqual(path.read_text(), legacy_block() + 'Written by someone else.')
 
     def test_failed_atomic_replace_preserves_existing_file_and_backup(self):
         path = self.config / 'CLAUDE.md'

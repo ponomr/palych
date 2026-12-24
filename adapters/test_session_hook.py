@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,6 +59,8 @@ class HookTests(unittest.TestCase):
     def test_repeated_activation_sends_only_saved_acknowledgement(self):
         first = self.control('Enable palych.')
         self.assertTrue(first.endswith(self.core()))
+        # Session ids and modes stay private to the user.
+        self.assertEqual(self.state.stat().st_mode & 0o777, 0o700)
         for prompt in ('Enable palych.', 'Включи palych всегда.'):
             repeated = self.control(prompt)
             self.assertNotIn(self.core(), repeated)
@@ -490,6 +493,17 @@ class HookTests(unittest.TestCase):
         self.assertIn('compact', hooks['hooks']['SessionStart'][0]['matcher'])
         self.assertIn('${PLUGIN_ROOT}', hooks['hooks']['SessionStart'][0]['hooks'][0]['command'])
         self.assertIn('${CLAUDE_PLUGIN_ROOT}', (claude / 'hooks/hooks.json').read_text())
+
+    def test_builder_does_not_package_a_linked_source_file(self):
+        source = self.base / 'source'
+        for name in ('skills', 'adapters', 'assets'):
+            shutil.copytree(HERE.parent / name, source / name)
+        outside = self.base / 'outside'
+        outside.write_text('not part of the repository')
+        (source / 'LICENSE').symlink_to(outside)
+        with self.assertRaisesRegex(ValueError, 'not a regular source file'):
+            builder.build(source, self.base / 'linked', 'codex')
+        self.assertFalse((self.base / 'linked').exists())
 
 
 if __name__ == '__main__':
