@@ -278,8 +278,8 @@ three repetitions, 42 pairs. Generated 2026-10-16…17.
 
 ## Warning-order pilot; candidate rejected — 2026-10-16
 
-Idea source: the warning-before-step rule of simple-writing-skills c70750c.
-A probe of the current core first (8 replies, read by the agent,
+Idea: warn before the step, not after it. A probe of the current core first
+(8 replies, read by the agent,
 `~/ai-hub/outputs/2026-10-16-palych-order-probe/`): for a database migration
 whose source said "Important" the core put the warning first in 4 of 4
 replies; for a router reset it said that all settings are erased only after
@@ -316,8 +316,8 @@ verification in RU and EN.
 ## Full-grammar probe; no pilot — 2026-10-16
 
 Hypothesis: a compact core produces telegraphic fragments and slash chains
-("result/effect"), so a "keep full grammar" rule from simple-writing-skills
-c70750c could help. Checked before writing a candidate.
+("result/effect"), so a "keep full grammar" rule could help. Checked before
+writing a candidate.
 
 - Past pilot replies with the core: 0 prose slash chains in 386 replies
   (2026-10-13…16 runs, words of three or more letters on both sides of `/`,
@@ -342,8 +342,7 @@ Masked exploratory pilot, `claude-sonnet-5-5`, effort medium, safe mode, no
 tools, a fresh process per reply; same-model assessors; 12 cases, three
 repetitions, 36 pairs. Cases: the new label-reference set (progress on numbered
 steps, report on a numbered option, RU/EN) plus unknown-reason, roles, depth and
-verification in RU and EN. Idea source: the internal-reference rule of
-[simple-writing-skills](https://github.com/dperhar/simple-writing-skills) c70750c.
+verification in RU and EN. Idea: a reference must carry its meaning in place.
 
 - Baseline: the core at `main` 3d6509a, SHA-256 `435d2e82…a7fa0`, 1153 words.
 - Candidate (`claude/label-reference` ce2a4e7, SHA-256 `65c3796e…2df7`, 1173

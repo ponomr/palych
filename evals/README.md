@@ -153,6 +153,13 @@ each decision by its content. The keys locate the needed decision, and in the
 echo cases the restated first decision. The blocking-question set serves as the
 single-decision guard.
 
+The [open-choice set](open-choice-prompts.json) has four synthetic RU/EN cases
+where the decision owner deliberately keeps two options until a later decision,
+beside another person's preference, a possible risk and optional advice. It
+checks that both options stay, that none is chosen, and that the opinion, risk
+and advice do not become requirements. It has no keys; read the replies. The
+current core passed 12 of 12 on 2026-12-28, so no candidate was written.
+
 The label-reference and blocking-question cases ask for a message to the user, so
 each prompt names the reply language. Without it, English prompts got Russian
 replies, with or without the core (2026-10-29 language probe in
