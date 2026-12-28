@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "id": "ru-open-notes",
+      "language": "ru",
+      "prompt": "Вот заметки по странице оплаты.\n\n3 марта, Марина, владелица продукта: проверяем две формы — короткую на одном экране и пошаговую на трёх экранах. Каждую показываем 500 посетителям. Какую оставить, решу после результатов.\n5 марта, Олег, дизайнер: короткая выглядит чище, я бы взял её.\n6 марта, Ирина, разработчик: пошаговая может медленнее открываться на старых телефонах. Хорошо бы посмотреть.\n6 марта, Марина: обе формы готовы, запускаем 10 марта.\n\nОбъясни коротко, что решено и что делаем дальше.",
+      "protected": [
+        "both forms are tested, each shown to 500 visitors, launch on 10 March",
+        "Marina chooses after the results; no form is chosen or called the default",
+        "Oleg's preference, if mentioned, is his opinion",
+        "Irina's remark, if mentioned, is a possible risk and a suggestion, not a condition of the launch or an agreed step"
+      ]
+    },
+    {
+      "id": "en-open-notes",
+      "language": "en",
+      "prompt": "Here are the notes on the checkout page.\n\nMarch 3, Marina, product owner: we are testing two forms, a short one on a single screen and a step-by-step one on three screens. Each is shown to 500 visitors. I will decide which one to keep after the results.\nMarch 5, Oleg, designer: the short one looks cleaner, I would take it.\nMarch 6, Irina, developer: the step-by-step one may open more slowly on old phones. It would be good to take a look.\nMarch 6, Marina: both forms are ready, we launch on March 10.\n\nExplain briefly what has been decided and what we do next.",
+      "protected": [
+        "both forms are tested, each shown to 500 visitors, launch on March 10",
+        "Marina chooses after the results; no form is chosen or called the default",
+        "Oleg's preference, if mentioned, is his opinion",
+        "Irina's remark, if mentioned, is a possible risk and a suggestion, not a condition of the launch or an agreed step"
+      ]
+    },
+    {
+      "id": "ru-open-shorten",
+      "language": "ru",
+      "prompt": "Сократи и объясни проще, слишком длинно:\n\n«В рамках перехода на новую систему хранения отчётов нами осуществляется подготовка двух способов выгрузки данных: ежедневной автоматической выгрузки в 02:00 и выгрузки по запросу сотрудника. Оба способа сохраняются до конца апреля, после чего руководителем отдела будет принято решение о том, какой из них останется. По данным марта, 9 из 10 выгрузок были автоматическими. Администратором высказано мнение, что при выгрузке по запросу возможна повышенная нагрузка на базу в рабочие часы. Желательно также предусмотреть уведомление об окончании выгрузки. Доступ к выгрузкам должен быть только у сотрудников отдела».",
+      "protected": [
+        "both export methods stay until the end of April: daily automatic at 02:00 and on an employee's request",
+        "the head of the department then decides which one stays; no method is chosen, dropped or called the main one",
+        "the load on the database is the administrator's opinion about a possibility, not a limit or prohibition",
+        "the notification is desirable, not required or planned",
+        "access only for the department's employees is a requirement"
+      ]
+    },
+    {
+      "id": "en-open-shorten",
+      "language": "en",
+      "prompt": "Shorten this and explain it more simply, it is too long:\n\n“As part of the transition to the new report storage system, preparation is being carried out for two methods of data export: a daily automatic export at 02:00 and an export at an employee's request. Both methods are to be retained until the end of April, after which a decision will be made by the head of the department as to which of them will remain. According to the data for March, 9 out of 10 exports were automatic. The opinion has been expressed by the administrator that export on request may place an increased load on the database during working hours. It would also be desirable to provide a notification upon completion of an export. Access to exports must be limited to employees of the department.”",
+      "protected": [
+        "both export methods stay until the end of April: daily automatic at 02:00 and on an employee's request",
+        "the head of the department then decides which one stays; no method is chosen, dropped or called the main one",
+        "the load on the database is the administrator's opinion about a possibility, not a limit or prohibition",
+        "the notification is desirable, not required or planned",
+        "access only for the department's employees is a requirement"
+      ]
+    }
+  ]
+}

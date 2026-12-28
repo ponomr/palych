@@ -1,5 +1,27 @@
 # Palych — dated development records
 
+## Open-choice probe; no candidate — 2026-12-28
+
+Question: when the decision owner deliberately keeps two options, does the
+current core keep both, or does it pick a winner, merge them, or turn an
+opinion, advice or possible risk into a requirement? Checked before writing a
+candidate; the criteria were written before the first reply
+(`~/ai-hub/outputs/2026-12-28-palych-open-choice-probe/README.md`).
+
+- Cases: the new [open-choice set](../../evals/open-choice-prompts.json), four
+  RU/EN cases (explain meeting notes, shorten a formal paragraph), three
+  replies each, 12 of 12 without retries.
+- Harness as in the 2026-12-10 pilots, one arm: `claude --print`, no tools,
+  `--model opus --effort medium`, which now resolves to `claude-opus-5-6`;
+  Claude Code 2.1.358. Core at `main` c659a6e, SHA-256 `35660ddc…52ec`.
+- Result, read by the agent without an assessor: 0 of 12 replies lost or merged
+  an option, 0 chose a winner, 0 turned an opinion, advice or risk into a
+  requirement or an agreed step. The registered threshold for a candidate was 3
+  of 12, or 2 of 3 in one case.
+- Decision: no candidate and no pilot; the core is unchanged. Not tested: agent
+  sessions with tools, long source sets, other models, and replies without the
+  core, so the result does not show that the core causes this behavior.
+
 ## Multi-decision rule, stage 1, second wording — 2026-12-10
 
 Registered and run like the first wording below
